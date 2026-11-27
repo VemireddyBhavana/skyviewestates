@@ -184,17 +184,9 @@ export default function ExplodedJourney() {
       let offsetX;
       let offsetY;
 
-      // On mobile portrait displays (canvasRatio < 1):
-      // Comfortably scale up to 1.42x so the estate architecture and pool fill the viewport,
-      // completely eliminating giant, awkward black letterboxing voids while keeping the entire villa in frame!
-      if (canvasRatio < 1.0) {
-        const scale = 1.42;
-        drawWidth = canvas.width * scale;
-        drawHeight = (canvas.width / imageRatio) * scale;
-        offsetX = (canvas.width - drawWidth) / 2;
-        // Centered naturally between the heading at the top and the card at the bottom
-        offsetY = Math.round((canvas.height - drawHeight) * 0.40);
-      } else if (canvasRatio > imageRatio) {
+      // Universal object-fit: cover for ALL screen sizes (Mobile, Tablet, Desktop)
+      // Fills 100% of the canvas viewport — ZERO black letterbox bars, ZERO gaps!
+      if (canvasRatio > imageRatio) {
         drawWidth = canvas.width;
         drawHeight = canvas.width / imageRatio;
         offsetX = 0;
@@ -208,16 +200,6 @@ export default function ExplodedJourney() {
 
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
-
-      // Atmospheric luxury background gradient that seamlessly blends with the estate's sky & architecture
-      const bgGrad = context.createLinearGradient(0, 0, 0, canvas.height);
-      bgGrad.addColorStop(0, '#0c121c');
-      bgGrad.addColorStop(0.35, '#121a26');
-      bgGrad.addColorStop(0.7, '#0f1622');
-      bgGrad.addColorStop(1, '#080a0e');
-      context.fillStyle = bgGrad;
-      context.fillRect(0, 0, canvas.width, canvas.height);
-
       context.drawImage(
         image,
         Math.round(offsetX),
