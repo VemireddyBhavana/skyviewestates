@@ -212,8 +212,12 @@ export default function ExplodedJourney() {
     const resizeCanvas = () => {
       const bounds = canvas.getBoundingClientRect();
       const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
-      canvas.width = Math.max(1, Math.floor(bounds.width * pixelRatio));
-      canvas.height = Math.max(1, Math.floor(bounds.height * pixelRatio));
+      // Fallback to section dimensions if canvas hasn't painted yet (zero height on mount)
+      const section = sectionRef.current;
+      const w = bounds.width  || section?.offsetWidth  || window.innerWidth;
+      const h = bounds.height || section?.offsetHeight || window.innerHeight;
+      canvas.width  = Math.max(1, Math.floor(w * pixelRatio));
+      canvas.height = Math.max(1, Math.floor(h * pixelRatio));
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
       renderedFrameRef.current = -1;
@@ -221,11 +225,16 @@ export default function ExplodedJourney() {
     };
 
     drawFrameRef.current = drawFrame;
-    resizeCanvas();
+    // Use rAF so the browser has painted the layout before we sample dimensions
+    const initRaf = requestAnimationFrame(() => {
+      resizeCanvas();
+      ScrollTrigger.refresh();
+    });
     window.addEventListener('resize', resizeCanvas);
 
     if (availableFramesRef.current.length === 0) {
       return () => {
+        cancelAnimationFrame(initRaf);
         window.removeEventListener('resize', resizeCanvas);
         drawFrameRef.current = null;
       };
@@ -236,6 +245,7 @@ export default function ExplodedJourney() {
       if (fillRef.current) fillRef.current.style.transform = 'scaleX(1)';
       drawFrame(FRAME_COUNT - 1);
       return () => {
+        cancelAnimationFrame(initRaf);
         window.removeEventListener('resize', resizeCanvas);
         drawFrameRef.current = null;
       };
@@ -281,6 +291,7 @@ export default function ExplodedJourney() {
     const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
+      cancelAnimationFrame(initRaf);
       cancelAnimationFrame(refreshId);
       window.removeEventListener('resize', resizeCanvas);
       triggerRef.current = null;
