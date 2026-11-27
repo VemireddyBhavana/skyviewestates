@@ -185,13 +185,15 @@ export default function ExplodedJourney() {
       let offsetY;
 
       // On mobile portrait displays (canvasRatio < 1):
-      // Fit 100% width so the entire estate (villa, pool, palm trees, landscape) is completely visible without cropping!
+      // Comfortably scale up to 1.42x so the estate architecture and pool fill the viewport,
+      // completely eliminating giant, awkward black letterboxing voids while keeping the entire villa in frame!
       if (canvasRatio < 1.0) {
-        drawWidth = canvas.width;
-        drawHeight = canvas.width / imageRatio;
-        offsetX = 0;
-        // Positioned slightly above vertical center so heading is above and info card sits cleanly below
-        offsetY = Math.round((canvas.height - drawHeight) * 0.38);
+        const scale = 1.42;
+        drawWidth = canvas.width * scale;
+        drawHeight = (canvas.width / imageRatio) * scale;
+        offsetX = (canvas.width - drawWidth) / 2;
+        // Centered naturally between the heading at the top and the card at the bottom
+        offsetY = Math.round((canvas.height - drawHeight) * 0.40);
       } else if (canvasRatio > imageRatio) {
         drawWidth = canvas.width;
         drawHeight = canvas.width / imageRatio;
@@ -206,7 +208,16 @@ export default function ExplodedJourney() {
 
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = 'high';
-      context.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Atmospheric luxury background gradient that seamlessly blends with the estate's sky & architecture
+      const bgGrad = context.createLinearGradient(0, 0, 0, canvas.height);
+      bgGrad.addColorStop(0, '#0c121c');
+      bgGrad.addColorStop(0.35, '#121a26');
+      bgGrad.addColorStop(0.7, '#0f1622');
+      bgGrad.addColorStop(1, '#080a0e');
+      context.fillStyle = bgGrad;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
       context.drawImage(
         image,
         Math.round(offsetX),
