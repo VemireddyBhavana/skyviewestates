@@ -20,10 +20,12 @@ const Navbar = () => {
   const lastScrollY = useRef(0);
   const ticking     = useRef(false);
 
-  // Close mobile menu on route change
-  useEffect(() => {
+  // Close mobile menu during render if route changes
+  const [prevPath, setPrevPath] = useState(location.pathname);
+  if (prevPath !== location.pathname) {
+    setPrevPath(location.pathname);
     setIsMenuOpen(false);
-  }, [location.pathname]);
+  }
 
   // Lock body scroll and ensure navbar is visible when mobile menu is open
   useEffect(() => {
