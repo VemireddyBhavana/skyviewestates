@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { CONTACT_INFO } from '../../constants/data';
+import { CONTACT_INFO, PROPERTIES } from '../../constants/data';
 
 const INITIAL_WELCOME = `Hi 👋 I'm Sun Bright Properties' AI Property Consultant. I can help you:
 
     Choose the right premium plot or luxury villa
-    Explain projects, layouts & approved amenities
+    Explain project details & official RERA links
     Compare Villas vs. Open Plots vs. Commercial
     Explain registrations, clear titles & approvals
     Help you schedule a private site visit
@@ -97,91 +97,78 @@ const Chatbot = () => {
       };
     }
     
-    // 1. Greetings & Small Talk
-    if (text.includes("hello") || text.includes("hi") || text.includes("hey")) {
+    // 1. Greetings & Small Talk (word-boundary match so ordinary words like "this" or "which" don't trigger)
+    if (/\b(hello|hi|hey)\b/i.test(text)) {
       return {
-        text: "Greetings from Sun Bright Properties! I am your AI Consultant, dedicated to finding your perfect luxury plot or villa. How may I assist your search today?"
+        text: "Greetings from Sun Bright Properties! I am your AI Consultant. How may I assist you with our listings or design concepts today?"
       };
     }
-    if (text.includes("how are you")) {
+    if (/\bhow are you\b/i.test(text)) {
       return {
-        text: "I'm doing great and always excited to assist you with prime real estate in Hyderabad! How can I guide you today?"
+        text: "I'm doing great and ready to help! How can I assist you with our properties or scheduling a site visit?"
       };
     }
-    if (text.includes("thank")) {
+    if (/\bthank/i.test(text)) {
       return {
-        text: "You're very welcome! It's our absolute pleasure to assist you. Let me know if you need any property brochures or layout details."
-      };
-    }
-
-    // 2. Villa Listings & Details
-    if (text.includes("villa")) {
-      return {
-        text: "Our signature luxury villas feature private pools, expansive gardens, solar power backup, and contemporary architectural layouts. Here are our featured villas:",
-        cards: [
-          {
-            id: 1,
-            title: "Grand Royale Villa",
-            tag: "Luxury Villa",
-            price: "₹3.5 Cr",
-            image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=600",
-            link: "/designs"
-          },
-          {
-            id: 2,
-            title: "Serene Palms Villa",
-            tag: "Gated Community",
-            price: "₹4.2 Cr",
-            image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=600",
-            link: "/designs"
-          }
-        ]
+        text: "You're very welcome! Let me know if you'd like to view any listings or connect with our team on WhatsApp."
       };
     }
 
-    // 3. Open Plots & HMDA/RERA
-    if (text.includes("plot") || text.includes("land") || text.includes("layout")) {
+    // 2. Villa & Property Listings (from live PROPERTIES data)
+    if (/\b(villa|villas|apartment|apartments|house|houses|penthouse|property|properties)\b/i.test(text)) {
+      const matches = PROPERTIES.filter(p =>
+        text.includes("villa") ? p.category === "VILLA" : true
+      ).slice(0, 2);
       return {
-        text: "We offer 100% HMDA and RERA-approved open plots in high-growth corridors with underground drainage, 40-foot blacktop roads, 24/7 security, and clear titles.",
-        cards: [
-          {
-            id: 3,
-            title: "Skyview Elite HMDA Plots",
-            tag: "HMDA Approved",
-            price: "₹1.25 Cr+",
-            image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=600",
-            link: "/designs"
-          }
-        ]
+        text: `Here are some of the listings currently in our catalog (${PROPERTIES.length} total). Please note that concept designs are for inspiration; contact our team for current availability and pricing:`,
+        cards: matches.map(p => ({
+          id: p.id,
+          title: p.title,
+          tag: p.isConcept ? "Design Concept" : p.category,
+          price: p.price || "Price on Request",
+          image: p.image,
+          link: `/property/${p.id}`
+        }))
+      };
+    }
+
+    // 3. Open Plots & RERA / Approvals
+    if (/\b(plot|plots|land|layout|rera|hmda|approval|approvals)\b/i.test(text)) {
+      return {
+        text: "Project approvals and RERA registration details vary by individual project. You can verify Telangana RERA registrations on the official registry at https://rera.telangana.gov.in/. For project-specific permit numbers and availability, please connect with our team on WhatsApp.",
+        whatsapp: true
       };
     }
 
     // 4. Pricing & Budget
-    if (text.includes("price") || text.includes("cost") || text.includes("budget") || text.includes("how much") || text.includes("crore") || text.includes("lakh")) {
+    if (/\b(price|cost|budget|how much|crore|lakh)\b/i.test(text)) {
       return {
-        text: "Our verified layouts start from ₹1.25 Cr for premium gated community plots and luxury villas. We offer 100% clear titles and bank loan approvals with leading financial institutions."
+        text: "Pricing depends on the specific project, unit size, and availability. Please browse our listings or reach out to our team on WhatsApp for current, verified pricing.",
+        whatsapp: true
       };
     }
 
     // 5. Booking & Site Visits
-    if (text.includes("book") || text.includes("tour") || text.includes("visit") || text.includes("consultation")) {
+    if (/\b(book|tour|visit|consultation)\b/i.test(text)) {
       return {
-        text: `We would be delighted to host you for a private site inspection! You can call us directly at ${CONTACT_INFO.phone} or chat instantly on WhatsApp:`,
+        text: `We would be glad to arrange a site visit! You can request a visit on any property page, call us at ${CONTACT_INFO.phone}, or chat with us on WhatsApp:`,
         whatsapp: true
       };
     }
 
     // 6. Investment & ROI
-    if (text.includes("investment") || text.includes("roi") || text.includes("returns") || text.includes("appreciation")) {
+    if (/\b(investment|roi|returns|appreciation)\b/i.test(text)) {
       return {
-        text: "Sun Bright properties enjoy strong historical capital appreciation of 12-18% annually due to prime connectivity along growth corridors and fast infrastructure development."
+        text: "We do not provide guaranteed appreciation or return projections. For factual location details, infrastructure updates, and project specifics, please speak with our advisory team on WhatsApp.",
+        whatsapp: true
       };
     }
 
-    // 7. Registration & Process
-    if (text.includes("registration") || text.includes("legal") || text.includes("title") || text.includes("documents") || text.includes("process")) {
+    // 7. Registration & Legal Process
+    if (/\b(registration|legal|title|documents|process)\b/i.test(text)) {
       return {
-        text: "Every property undergoes a 30-year legal title verification, spot registration support, and 100% clear RERA/HMDA approvals with leading bank tie-ups."
+        text: "Legal documentation, title details, and registration processes are specific to each project. Our team can share project-specific documents and official RERA details directly on WhatsApp.",
+        whatsapp: true
       };
     }
 

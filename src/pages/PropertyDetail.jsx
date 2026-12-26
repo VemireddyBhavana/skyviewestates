@@ -11,9 +11,12 @@ const PropertyDetail = () => {
   const navigate = useNavigate();
   const property = PROPERTIES.find(p => p.id === parseInt(id));
   
-  const [bookingStep, setBookingStep] = useState('select'); // 'select', 'payment', 'success'
-  const [selectedDate, setSelectedDate] = useState(15);
+  const todayStr = new Date().toISOString().split('T')[0];
+  const [bookingStep, setBookingStep] = useState('select'); // 'select', 'success'
+  const [selectedDate, setSelectedDate] = useState(todayStr);
   const [selectedTime, setSelectedTime] = useState('10:00 AM');
+  const [visitorName, setVisitorName] = useState('');
+  const [visitorPhone, setVisitorPhone] = useState('');
 
   // Media Gallery states
   const [galleryIndex, setGalleryIndex] = useState(0);
@@ -43,10 +46,13 @@ const PropertyDetail = () => {
     );
   }
 
-  const goToPayment = () => setBookingStep('payment');
-  
-  const handlePaymentComplete = () => {
-    localStorage.setItem('selectedDesign', JSON.stringify(property));
+  const handleSiteVisitRequest = (e) => {
+    e.preventDefault();
+    if (!selectedDate) return;
+    const message = encodeURIComponent(
+      `Hi Sun Bright Properties team, I would like to request a site visit for "${property.title}" (${property.location}) on ${selectedDate} at ${selectedTime}.${visitorName ? ` Name: ${visitorName}.` : ''}${visitorPhone ? ` Phone: ${visitorPhone}.` : ''}`
+    );
+    window.open(`https://wa.me/918555013247?text=${message}`, '_blank', 'noopener,noreferrer');
     setBookingStep('success');
   };
 
@@ -63,6 +69,7 @@ const PropertyDetail = () => {
             transition={{ duration: 0.8 }}
           >
             <span className="property-category">
+              {property.isConcept !== false ? 'Design Concept • ' : ''}
               {property.category} {property.subCategory ? `• ${property.subCategory}` : ''}
             </span>
             <h1 className="detail-title">{property.title}</h1>
@@ -304,45 +311,47 @@ const PropertyDetail = () => {
               <div className="enquiry-card">
                 <AnimatePresence mode="wait">
                   {bookingStep === 'select' && (
-                    <motion.div
+                    <motion.form
                       key="booking-form"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0, x: -20 }}
+                      onSubmit={handleSiteVisitRequest}
                     >
-                      <h3>Schedule a Private Tour</h3>
-                      <p>Select your preferred date and time for an exclusive viewing.</p>
+                      <h3>Request a Site Visit</h3>
+                      <p>Select your preferred date and time. Our team will confirm availability.</p>
                       
-                      <div className="booking-calendar">
-                        <div className="calendar-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '5px', marginTop: '20px' }}>
-                          {[...Array(31)].map((_, i) => {
-                            const day = i + 1;
-                            return (
-                              <div 
-                                key={i} 
-                                className={`calendar-day ${selectedDate === day ? 'selected' : ''}`}
-                                onClick={() => setSelectedDate(day)}
-                                style={{
-                                  padding: '10px',
-                                  textAlign: 'center',
-                                  cursor: 'pointer',
-                                  borderRadius: '5px',
-                                  background: selectedDate === day ? 'var(--primary)' : 'transparent',
-                                  color: selectedDate === day ? '#000' : 'inherit',
-                                  border: '1px solid var(--border)'
-                                }}
-                              >
-                                {day}
-                              </div>
-                            );
-                          })}
-                        </div>
+                      <div className="booking-calendar" style={{ marginTop: '20px' }}>
+                        <label htmlFor="visit-date" style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                          Preferred Date
+                        </label>
+                        <input
+                          id="visit-date"
+                          type="date"
+                          min={todayStr}
+                          value={selectedDate}
+                          onChange={(e) => setSelectedDate(e.target.value)}
+                          required
+                          style={{
+                            width: '100%',
+                            padding: '12px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg-secondary)',
+                            color: 'var(--text-main)',
+                            fontSize: '1rem'
+                          }}
+                        />
                       </div>
 
                       <div className="time-slots" style={{ marginTop: '20px' }}>
+                        <label style={{ display: 'block', marginBottom: '8px', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
+                          Preferred Time Slot
+                        </label>
                         <div style={{ display: 'flex', gap: '10px' }}>
                           {['10:00 AM', '02:00 PM', '05:00 PM'].map(time => (
                             <button 
+                              type="button"
                               key={time}
                               className={`slot-btn ${selectedTime === time ? 'active' : ''}`}
                               onClick={() => setSelectedTime(time)}
@@ -362,51 +371,45 @@ const PropertyDetail = () => {
                         </div>
                       </div>
 
-                      <button 
-                        className="btn-primary full-width" 
-                        style={{ marginTop: '20px', width: '100%' }}
-                        onClick={goToPayment}
-                      >
-                        Start Construction
-                      </button>
-                    </motion.div>
-                  )}
-
-                  {bookingStep === 'payment' && (
-                    <motion.div
-                      key="payment-step"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className="payment-container"
-                    >
-                      <h3>Secure Design Reservation</h3>
-                      <p>Scan the QR code to pay the ₹5,000 reservation fee.</p>
-                      
-                      <div className="qr-wrapper" style={{ textAlign: 'center', margin: '20px 0' }}>
-                        <div style={{ 
-                          width: '200px', 
-                          height: '200px', 
-                          background: 'var(--bg-secondary)', 
-                          margin: '0 auto', 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          justifyContent: 'center',
-                          border: '1px solid var(--border)',
-                          borderRadius: '15px',
-                          color: 'var(--primary)'
-                        }}>
-                          QR CODE PLACEHOLDER
-                        </div>
+                      <div style={{ marginTop: '15px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <input
+                          type="text"
+                          placeholder="Your Name (optional)"
+                          value={visitorName}
+                          onChange={(e) => setVisitorName(e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg-secondary)',
+                            color: 'var(--text-main)'
+                          }}
+                        />
+                        <input
+                          type="tel"
+                          placeholder="Phone Number (optional)"
+                          value={visitorPhone}
+                          onChange={(e) => setVisitorPhone(e.target.value)}
+                          style={{
+                            width: '100%',
+                            padding: '10px 12px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--border)',
+                            background: 'var(--bg-secondary)',
+                            color: 'var(--text-main)'
+                          }}
+                        />
                       </div>
 
                       <button 
+                        type="submit"
                         className="btn-primary full-width" 
-                        style={{ width: '100%' }}
-                        onClick={handlePaymentComplete}
+                        style={{ marginTop: '20px', width: '100%' }}
                       >
-                        Confirm Reservation
+                        Request Site Visit
                       </button>
-                    </motion.div>
+                    </motion.form>
                   )}
 
                   {bookingStep === 'success' && (
@@ -417,8 +420,8 @@ const PropertyDetail = () => {
                       style={{ textAlign: 'center' }}
                     >
                       <div style={{ fontSize: '3rem', color: '#4caf50' }}>✓</div>
-                      <h3>Reservation Confirmed!</h3>
-                      <p>Your design reservation is confirmed for May {selectedDate}, 2026. Our team will contact you shortly at your registered number.</p>
+                      <h3>Request Received</h3>
+                      <p>Your site-visit request for {selectedDate} at {selectedTime} has been received. Our team will confirm availability shortly.</p>
                       <button className="btn-primary" style={{ width: '100%' }} onClick={() => navigate('/designs')}>
                         Explore More Designs
                       </button>
@@ -432,6 +435,24 @@ const PropertyDetail = () => {
                     <div style={{ fontWeight: '600', color: 'var(--text-main)' }}>Sun Bright Properties Advisory</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Luxury Property Consultant</div>
                   </div>
+                </div>
+
+                {/* Project Approvals & RERA */}
+                <div style={{ marginTop: '30px', padding: '18px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--bg-secondary)' }}>
+                  <h4 style={{ margin: '0 0 8px 0', fontSize: '1.05rem', color: 'var(--text-main)' }}>Project Approvals & RERA</h4>
+                  <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
+                    {property.reraNumber ? (
+                      <>
+                        RERA Registration: <strong>{property.reraNumber}</strong>.{' '}
+                      </>
+                    ) : (
+                      'This entry is a design concept. Project-specific RERA registration and authority permit details are provided for active, verified projects upon inquiry. '
+                    )}
+                    Verify registrations on the{' '}
+                    <a href="https://rera.telangana.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>
+                      official TG RERA registry
+                    </a>.
+                  </p>
                 </div>
 
                 {/* Location Section */}

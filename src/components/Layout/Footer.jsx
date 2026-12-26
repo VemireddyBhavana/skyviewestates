@@ -103,52 +103,15 @@ const Footer = () => {
         <p>Copyright © {new Date().getFullYear()} Sun Bright Properties Company</p>
         <div className="footer-bottom-right">
           <div className="footer-socials">
-            <a href="#"><i className="fa-brands fa-x-twitter"></i></a>
-            <a href="https://www.instagram.com/sunbright_properties/" target="_blank" rel="noopener noreferrer"><i className="fa-brands fa-instagram"></i></a>
-            <a href="#"><i className="fa-brands fa-facebook"></i></a>
-            <button 
-              className="footer-camera-btn" 
-              onClick={() => setShowLiveFeed(true)}
-              title="Live Site Monitoring"
-              style={{ background: 'none', border: 'none', color: '#999', cursor: 'pointer', fontSize: '1.2rem', padding: '0 10px' }}
-            >
-              <i className="fa-solid fa-camera"></i>
-            </button>
+            <a href="https://www.instagram.com/sunbright_properties/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <i className="fa-brands fa-instagram"></i>
+            </a>
           </div>
           <button className="back-to-top" onClick={() => scrollTo(0)}>
             ↑
           </button>
         </div>
       </div>
-
-      {/* Global Live Feed Modal */}
-      <AnimatePresence>
-        {showLiveFeed && (
-          <motion.div 
-            className="live-feed-modal"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.9)', zIndex: 5000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-          >
-            <div className="modal-content" style={{ background: '#111', borderRadius: '20px', width: '90%', maxWidth: '800px', padding: '20px', position: 'relative' }}>
-              <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', color: '#fff', marginBottom: '20px' }}>
-                <h3><i className="fa-solid fa-cloud-arrow-up" style={{ color: '#D4AF37', marginRight: '10px' }}></i> PROJECT PHOTO UPLOAD</h3>
-                <button onClick={() => setShowLiveFeed(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '1.2rem' }}>✕</button>
-              </div>
-              <div className="upload-section" style={{ padding: '40px 20px', border: '2px dashed #333', borderRadius: '15px', textAlign: 'center', background: '#1a1a1a' }}>
-                <i className="fa-solid fa-camera-retro" style={{ fontSize: '3rem', color: '#333', marginBottom: '20px', display: 'block' }}></i>
-                <p style={{ color: '#aaa', fontSize: '1rem', marginBottom: '25px' }}>Select project photos or site documents to upload for review.</p>
-                <label className="btn-primary" style={{ display: 'inline-block', cursor: 'pointer', padding: '12px 30px' }}>
-                  <i className="fa-solid fa-plus" style={{ marginRight: '10px' }}></i>
-                  Select Files to Upload
-                  <input type="file" multiple style={{ display: 'none' }} onChange={() => alert("Files selected and queued for upload!")} />
-                </label>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </footer>
   );
 };

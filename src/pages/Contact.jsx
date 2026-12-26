@@ -249,7 +249,7 @@ ${formData.message}`;
                         )}
                       </div>
 
-                      <RippleButton type="submit" className="btn-primary full-width">SEND MESSAGE</RippleButton>
+                      <RippleButton type="submit" className="btn-primary full-width">Continue on WhatsApp</RippleButton>
                     </form>
                   </motion.div>
                 ) : (

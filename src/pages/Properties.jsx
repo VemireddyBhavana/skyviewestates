@@ -119,11 +119,11 @@ const Properties = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.1 }}
             >
-              <span className="hero-subtitle">{filter === 'FAVORITES' ? 'Your Wishlist' : 'Listings'}</span>
+              <span className="hero-subtitle">{filter === 'FAVORITES' ? 'Your Wishlist' : 'Design & Inspiration Gallery'}</span>
               <h1 className="hero-title">
                 {filter === 'FAVORITES' 
                   ? 'Your Curated Collection of Luxury Estates' 
-                  : 'Looking to Buy, Sell, Rent, Invest or Manage?'}
+                  : 'Architectural Concepts & Inspiration Gallery'}
               </h1>
             </motion.div>
           </div>
@@ -131,6 +131,24 @@ const Properties = () => {
       </header>
 
       <div className="section-container">
+        <div
+          style={{
+            marginBottom: '24px',
+            padding: '14px 18px',
+            borderRadius: '12px',
+            border: '1px solid var(--border)',
+            background: 'var(--bg-secondary)',
+            fontSize: '0.92rem',
+            color: 'var(--text-muted)',
+            lineHeight: 1.6
+          }}
+        >
+          <strong style={{ color: 'var(--text-main)' }}>Note:</strong> Items below are architectural design concepts for inspiration. Contact our team for verified live inventory, actual site photos, exact pricing, and project-specific{' '}
+          <a href="https://rera.telangana.gov.in/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--primary)', textDecoration: 'underline' }}>
+            TG RERA
+          </a>{' '}
+          registration details.
+        </div>
         <div className="properties-controls">
             <div className="filter-group">
               {categories.map(cat => (

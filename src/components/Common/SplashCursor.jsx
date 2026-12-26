@@ -23,8 +23,14 @@ function SplashCursor({
   const animationFrameId = useRef(null);
 
   useEffect(() => {
-    // Disable expensive cursor simulation on touch-only mobile devices to maximize scrolling performance
-    if (window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches) {
+    // Disable expensive cursor simulation on touch-only mobile devices, reduced-motion, or low-powered devices
+    if (
+      (window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (typeof navigator !== 'undefined' &&
+        ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+          (navigator.deviceMemory && navigator.deviceMemory <= 2)))
+    ) {
       return;
     }
 
@@ -70,6 +76,9 @@ function SplashCursor({
     let pointers = [new pointerPrototype()];
 
     const { gl, ext } = getWebGLContext(canvas);
+    if (!gl || !ext) {
+      return;
+    }
     if (!ext.supportLinearFiltering) {
       config.DYE_RESOLUTION = 256;
       config.SHADING = false;
@@ -86,6 +95,9 @@ function SplashCursor({
       let gl = canvas.getContext('webgl2', params);
       const isWebGL2 = !!gl;
       if (!isWebGL2) gl = canvas.getContext('webgl', params) || canvas.getContext('experimental-webgl', params);
+      if (!gl) {
+        return { gl: null, ext: null };
+      }
 
       let halfFloat;
       let supportLinearFiltering;
