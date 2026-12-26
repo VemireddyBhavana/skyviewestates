@@ -16,6 +16,8 @@ import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion'
 
 import ComparePage from './pages/ComparePage'
 import MortgageCalculatorPage from './pages/MortgageCalculatorPage'
+import PrivacyPolicy from './pages/PrivacyPolicy'
+import NotFound from './pages/NotFound'
 
 import { FavoritesProvider } from './context/FavoritesContext'
 import { ComparisonProvider } from './context/ComparisonContext'
@@ -79,6 +81,8 @@ function App() {
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/finance" element={<MortgageCalculatorPage />} />
+                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                <Route path="*" element={<NotFound />} />
               </Routes>
             </motion.div>
           </AnimatePresence>

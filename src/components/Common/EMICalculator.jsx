@@ -18,10 +18,15 @@ const EMICalculator = ({ propertyPrice }) => {
   const [tenure, setTenure] = useState(20);
 
   // Compute values dynamically during render for high performance and pure data flow
-  const loanAmount = totalPrice - downPayment;
-  const r = interestRate / (12 * 100);
-  const n = tenure * 12;
-  const monthlyEMI = Math.round((loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+  const loanAmount = Math.max(0, totalPrice - downPayment);
+  const r = Math.max(0, interestRate) / (12 * 100);
+  const n = Math.max(1, tenure) * 12;
+  const monthlyEMI =
+    loanAmount <= 0
+      ? 0
+      : r === 0
+      ? Math.round(loanAmount / n)
+      : Math.round((loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
 
   const formatCurrency = (num) => {
     return new Intl.NumberFormat('en-IN', {

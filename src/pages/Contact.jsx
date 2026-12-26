@@ -261,8 +261,8 @@ ${formData.message}`;
                     style={{ padding: '20px 0' }}
                   >
                     <div className="success-icon" style={{ width: '60px', height: '60px', fontSize: '1.5rem' }}>✓</div>
-                    <h3>Message Ready</h3>
-                    <p>Thank you! Your inquiry is ready to be sent via WhatsApp.</p>
+                    <h3>WhatsApp Opened</h3>
+                    <p>Your inquiry is pre-filled in WhatsApp. Please press <strong>Send</strong> in WhatsApp to deliver your message to our team.</p>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '20px' }}>
                       <RippleButton
                         className="btn-primary"

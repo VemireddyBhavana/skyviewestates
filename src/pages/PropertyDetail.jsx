@@ -52,7 +52,7 @@ const PropertyDetail = () => {
     const message = encodeURIComponent(
       `Hi Sun Bright Properties team, I would like to request a site visit for "${property.title}" (${property.location}) on ${selectedDate} at ${selectedTime}.${visitorName ? ` Name: ${visitorName}.` : ''}${visitorPhone ? ` Phone: ${visitorPhone}.` : ''}`
     );
-    window.open(`https://wa.me/918555013247?text=${message}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/917799250555?text=${message}`, '_blank', 'noopener,noreferrer');
     setBookingStep('success');
   };
 
